@@ -73,7 +73,7 @@ const introCards = [
  * Portada del sitio (hero, reflexiones, eventos).
  */
 export function Home() {
-  useDocumentTitle('Inicio')
+  useDocumentTitle()
 
   const [events, setEvents] = useState([])
   const [reflections, setReflections] = useState([])
