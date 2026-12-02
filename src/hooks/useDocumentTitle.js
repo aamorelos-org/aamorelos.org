@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const SITE_NAME = 'Área Morelos · Alcohólicos Anónimos'
+const SITE_NAME = 'Alcohólicos Anónimos · Área Morelos'
 
 /**
  * Fija `document.title` con sufijo del sitio; sin [title] usa solo el nombre del sitio.
