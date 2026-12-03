@@ -40,7 +40,7 @@ export function Header() {
 
           <div className={styles.contact}>
             <div className={styles.contactGroup}>
-              <span className={styles.contactLabel}>Área Morelos 1</span>
+              <span className={styles.contactLabel}>Área Morelos</span>
               <a href="tel:+527773090872">
                 <PhoneIcon />
                 <span>777 309-08-72</span>

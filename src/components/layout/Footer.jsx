@@ -35,7 +35,7 @@ export function Footer() {
           <h2>Contacto</h2>
           <ul className={styles.contactList}>
             <li>
-              <span className={styles.contactArea}>Área Morelos 1</span>
+              <span className={styles.contactArea}>Área Morelos</span>
               <a href="tel:+527773090872">777 309-08-72</a>
               {' · '}
               <a href="mailto:area28@aamexico.org.mx">area28@aamexico.org.mx</a>
