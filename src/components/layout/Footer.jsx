@@ -41,12 +41,6 @@ export function Footer() {
               <a href="mailto:area28@aamexico.org.mx">area28@aamexico.org.mx</a>
             </li>
             <li>
-              <span className={styles.contactArea}>Área Morelos 2</span>
-              <a href="tel:+527353023873">(735) 302-38-73</a>
-              {' · '}
-              <a href="mailto:area82@aamexico.org.mx">area82@aamexico.org.mx</a>
-            </li>
-            <li>
               <a href="tel:8002169231">{site.nationalPhone} · línea nacional</a>
             </li>
             <li>

@@ -50,17 +50,6 @@ export function Header() {
                 <span>area28@aamexico.org.mx</span>
               </a>
             </div>
-            <div className={styles.contactGroup}>
-              <span className={styles.contactLabel}>Área Morelos 2</span>
-              <a href="tel:+527353023873">
-                <PhoneIcon />
-                <span>(735) 302-38-73</span>
-              </a>
-              <a href="mailto:area82@aamexico.org.mx">
-                <MailIcon />
-                <span>area82@aamexico.org.mx</span>
-              </a>
-            </div>
           </div>
         </div>
       </div>
