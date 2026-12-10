@@ -9,9 +9,9 @@ import { renderRichText } from '../utils/richText'
 import styles from './EventDetail.module.css'
 
 function formatJunta(value) {
-  if (value === 'true' || value === true) return 'SÃ­'
+  if (value === 'true' || value === true) return 'Sí'
   if (value === 'false' || value === false) return 'No'
-  return value || 'â€”'
+  return value || '—'
 }
 
 function DiaAgenda({ dia }) {
@@ -151,7 +151,7 @@ function AniversarioInfo({ evento }) {
   )
 }
 /**
- * Detalle del evento (informativo o invitaciÃ³n).
+ * Detalle del evento (informativo o invitación).
  */
 export function EventDetail() {
   const { slug = '' } = useParams()
@@ -207,7 +207,7 @@ export function EventDetail() {
         <div className={styles.panel}>
           <h1 className={styles.title}>Evento no encontrado</h1>
           <p className={styles.lead}>
-            La publicaciÃ³n solicitada no existe o ya no estÃ¡ disponible.
+            La publicación solicitada no existe o ya no está disponible.
           </p>
           <div className={styles.ctaRow}>
             <Link className={styles.primaryButton} to="/pages/info/eventos.php">
@@ -260,7 +260,7 @@ export function EventDetail() {
         <div className={styles.footerNote}>
           <span>{event.pie}</span>
           <Link className={styles.secondaryButton} to="/pages/info/eventos.php">
-            Ver mÃ¡s eventos
+            Ver más eventos
           </Link>
         </div>
       </article>
