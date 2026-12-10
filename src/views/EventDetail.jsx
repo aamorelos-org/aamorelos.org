@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Breadcrumb } from '../components/layout/Breadcrumb'
 import { FullScreenImage } from '../components/ui/FullScreenImage'
@@ -9,9 +9,9 @@ import { renderRichText } from '../utils/richText'
 import styles from './EventDetail.module.css'
 
 function formatJunta(value) {
-  if (value === 'true' || value === true) return 'Sí'
+  if (value === 'true' || value === true) return 'SÃ­'
   if (value === 'false' || value === false) return 'No'
-  return value || '—'
+  return value || 'â€”'
 }
 
 function DiaAgenda({ dia }) {
@@ -44,70 +44,67 @@ function DiaAgenda({ dia }) {
   )
 }
 
+function getContactos(aniversario) {
+  const a = aniversario || {}
+  const list = Array.isArray(a.contactos)
+    ? a.contactos
+        .map((c) => ({
+          nombre: String(c?.nombre ?? '').trim(),
+          telefono: String(c?.telefono ?? '').trim(),
+        }))
+        .filter((c) => c.nombre || c.telefono)
+    : []
+  if (list.length > 0) return list
+  const nombre = String(a.contacto_nombre ?? '').trim()
+  const telefono = String(a.contacto_telefono ?? '').trim()
+  return nombre || telefono ? [{ nombre, telefono }] : []
+}
+
 function AniversarioInfo({ evento }) {
   const a = evento.aniversario || {}
+  const contactos = getContactos(a)
 
   return (
     <>
       <div className={styles.block}>
         <div className={styles.blockHead}>
           <h3>Información del aniversario</h3>
-          {a.kicker && (
-            <span className="uppercase tracking-wide text-[0.68rem] font-bold text-slate-500 dark:text-slate-400">
-              {a.kicker}
-            </span>
-          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {a.epigrafe && (
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
-              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                Epígrafe
-              </p>
+              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Epígrafe</p>
               <p className="text-sm text-slate-900 dark:text-slate-100">{a.epigrafe}</p>
             </div>
           )}
           {a.sede && (
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
-              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                Sede
-              </p>
+              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Sede</p>
               <p className="text-sm text-slate-900 dark:text-slate-100">{a.sede}</p>
             </div>
           )}
           {a.dias_unidad && (
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
-              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                Días de unidad
-              </p>
+              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Días de unidad</p>
               <p className="text-sm text-slate-900 dark:text-slate-100">{a.dias_unidad}</p>
             </div>
           )}
           {a.junta_publica != null && (
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
-              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                Junta pública
-              </p>
+              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Junta pública</p>
               <p className="text-sm text-slate-900 dark:text-slate-100">{formatJunta(a.junta_publica)}</p>
             </div>
           )}
-          {a.contacto_nombre && (
-            <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
+          {contactos.map((c, i) => (
+            <div key={`${c.nombre}-${c.telefono}-${i}`} className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
               <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                Contacto
+                {contactos.length > 1 ? `Contacto ${i + 1}` : 'Contacto'}
               </p>
-              <p className="text-sm text-slate-900 dark:text-slate-100">{a.contacto_nombre}</p>
+              <p className="text-sm text-slate-900 dark:text-slate-100">{c.nombre || '—'}</p>
+              {c.telefono && <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">{c.telefono}</p>}
             </div>
-          )}
-          {a.contacto_telefono && (
-            <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
-              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                Teléfono
-              </p>
-              <p className="text-sm text-slate-900 dark:text-slate-100">{a.contacto_telefono}</p>
-            </div>
-          )}
+          ))}
         </div>
       </div>
 
@@ -124,36 +121,37 @@ function AniversarioInfo({ evento }) {
         </div>
       )}
 
-      {(a.contacto_nombre || a.contacto_telefono) && (
+      {contactos.length > 0 && (
         <div className={styles.closing}>
           <div>
             <h2>Contáctanos</h2>
-            <p className="mt-2">
-              ¿Tienes dudas sobre esta actividad? Comunícate con nosotros:
-            </p>
+            <p className="mt-2">¿Tienes dudas sobre esta actividad? Comunícate con nosotros:</p>
           </div>
           <div className={styles.closingContact}>
-            {a.contacto_nombre && (
-              <>
-                <span>Contacto</span>
-                <strong>{a.contacto_nombre}</strong>
-              </>
-            )}
-            {a.contacto_telefono && (
-              <>
-                <span>Teléfono</span>
-                <strong>{a.contacto_telefono}</strong>
-              </>
-            )}
+            {contactos.map((c, i) => (
+              <div key={`closing-${i}`} style={{ display: 'contents' }}>
+                {c.nombre && (
+                  <>
+                    <span>{contactos.length > 1 ? `Contacto ${i + 1}` : 'Contacto'}</span>
+                    <strong>{c.nombre}</strong>
+                  </>
+                )}
+                {c.telefono && (
+                  <>
+                    <span>Teléfono</span>
+                    <strong>{c.telefono}</strong>
+                  </>
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}
     </>
   )
 }
-
 /**
- * Detalle del evento (informativo o invitación).
+ * Detalle del evento (informativo o invitaciÃ³n).
  */
 export function EventDetail() {
   const { slug = '' } = useParams()
@@ -209,7 +207,7 @@ export function EventDetail() {
         <div className={styles.panel}>
           <h1 className={styles.title}>Evento no encontrado</h1>
           <p className={styles.lead}>
-            La publicación solicitada no existe o ya no está disponible.
+            La publicaciÃ³n solicitada no existe o ya no estÃ¡ disponible.
           </p>
           <div className={styles.ctaRow}>
             <Link className={styles.primaryButton} to="/pages/info/eventos.php">
@@ -235,7 +233,7 @@ export function EventDetail() {
       />
 
       <Link className={styles.backLink} to="/pages/info/eventos.php">
-        ← Volver a eventos
+        â† Volver a eventos
       </Link>
 
       <article className={styles.article}>
@@ -262,10 +260,11 @@ export function EventDetail() {
         <div className={styles.footerNote}>
           <span>{event.pie}</span>
           <Link className={styles.secondaryButton} to="/pages/info/eventos.php">
-            Ver más eventos
+            Ver mÃ¡s eventos
           </Link>
         </div>
       </article>
     </div>
   )
 }
+
