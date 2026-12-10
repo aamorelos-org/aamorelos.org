@@ -72,12 +72,6 @@ function AniversarioInfo({ evento }) {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {a.epigrafe && (
-            <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
-              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Epígrafe</p>
-              <p className="text-sm text-slate-900 dark:text-slate-100">{a.epigrafe}</p>
-            </div>
-          )}
           {a.sede && (
             <div className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
               <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">Sede</p>
@@ -96,15 +90,6 @@ function AniversarioInfo({ evento }) {
               <p className="text-sm text-slate-900 dark:text-slate-100">{formatJunta(a.junta_publica)}</p>
             </div>
           )}
-          {contactos.map((c, i) => (
-            <div key={`${c.nombre}-${c.telefono}-${i}`} className="p-3 rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
-              <p className="text-[0.62rem] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                {contactos.length > 1 ? `Contacto ${i + 1}` : 'Contacto'}
-              </p>
-              <p className="text-sm text-slate-900 dark:text-slate-100">{c.nombre || '—'}</p>
-              {c.telefono && <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">{c.telefono}</p>}
-            </div>
-          ))}
         </div>
       </div>
 
@@ -150,6 +135,7 @@ function AniversarioInfo({ evento }) {
     </>
   )
 }
+
 /**
  * Detalle del evento (informativo o invitación).
  */
