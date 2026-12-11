@@ -17,7 +17,7 @@ function SlideContent({ item }) {
       <div className={styles.media}>
         <img
           src={mediaUrl(item)}
-          alt={item.alt || item.titulo || 'Evento'}
+          alt={item.titulo || 'Evento'}
           loading="lazy"
           onError={(event) => {
             event.currentTarget.style.visibility = 'hidden'

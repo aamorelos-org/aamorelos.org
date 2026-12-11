@@ -23,7 +23,7 @@ export function ReflectionCard({ reflection }) {
   const title = reflection.titulo || ''
   const subtitle = reflection.subtitulo || ''
   const image = reflection.imagen || ''
-  const alt = reflection.alt || title
+  const alt = title
 
   return (
     <article className={styles.card}>
@@ -31,7 +31,7 @@ export function ReflectionCard({ reflection }) {
         <div className={styles.media}>
           <img
             src={assetUrl(image)}
-            alt={alt}
+            alt={title}
             loading="lazy"
             onError={(event) => {
               event.currentTarget.style.visibility = 'hidden'

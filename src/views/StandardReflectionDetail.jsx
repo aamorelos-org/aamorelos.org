@@ -106,7 +106,7 @@ export function StandardReflectionDetail() {
           <figure className={styles.detailMedia}>
             <FullScreenImage
               src={imgSrc}
-              alt={reflection.alt || reflection.titulo}
+              alt={reflection.titulo}
               onError={(event) => {
                 event.currentTarget.style.visibility = 'hidden'
               }}

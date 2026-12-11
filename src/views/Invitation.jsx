@@ -77,9 +77,6 @@ export function Invitation() {
 
       <section className={styles.hero} aria-labelledby="inv-title">
         <div className={styles.heroBody}>
-          {event.pie ? (
-            <span className={styles.eyebrow}>{event.pie}</span>
-          ) : null}
           <h1 className={styles.title} id="inv-title">
             {event.titulo}
           </h1>
@@ -92,7 +89,7 @@ export function Invitation() {
         </div>
 
         <figure className={styles.heroMedia}>
-          <FullScreenImage src={mediaUrl(event)} alt={event.alt || event.titulo} />
+          <FullScreenImage src={mediaUrl(event)} alt={event.titulo} />
         </figure>
       </section>
 

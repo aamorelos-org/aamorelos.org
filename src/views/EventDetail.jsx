@@ -46,7 +46,7 @@ function DiaAgenda({ dia }) {
 
 function getContactos(aniversario) {
   const a = aniversario || {}
-  const list = Array.isArray(a.contactos)
+  return Array.isArray(a.contactos)
     ? a.contactos
         .map((c) => ({
           nombre: String(c?.nombre ?? '').trim(),
@@ -54,10 +54,6 @@ function getContactos(aniversario) {
         }))
         .filter((c) => c.nombre || c.telefono)
     : []
-  if (list.length > 0) return list
-  const nombre = String(a.contacto_nombre ?? '').trim()
-  const telefono = String(a.contacto_telefono ?? '').trim()
-  return nombre || telefono ? [{ nombre, telefono }] : []
 }
 
 function AniversarioInfo({ evento }) {
@@ -232,7 +228,7 @@ export function EventDetail() {
         <div className={styles.imageFrame}>
           <FullScreenImage
             src={mediaUrl(event)}
-            alt={event.alt || event.titulo}
+            alt={event.titulo}
             onError={(imageEvent) => {
               imageEvent.currentTarget.style.visibility = 'hidden'
             }}
@@ -244,7 +240,6 @@ export function EventDetail() {
         {esAniversario && <AniversarioInfo evento={event} />}
 
         <div className={styles.footerNote}>
-          <span>{event.pie}</span>
           <Link className={styles.secondaryButton} to="/pages/info/eventos.php">
             Ver más eventos
           </Link>

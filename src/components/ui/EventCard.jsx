@@ -29,7 +29,7 @@ export function EventCard({ event }) {
       <div className={styles.media}>
         <img
           src={image}
-          alt={event.alt || title}
+          alt={title}
           loading="lazy"
           onError={(imageEvent) => {
             imageEvent.currentTarget.style.visibility = 'hidden'
