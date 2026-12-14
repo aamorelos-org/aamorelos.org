@@ -114,9 +114,9 @@ export function StandardReflectionDetail() {
           </figure>
 
           <div className={styles.detailBody}>
-            <span className={styles.kicker}>
-              {`Pausa y Bienestar${reflection.subtitulo ? ` · ${reflection.subtitulo}` : ''}`}
-            </span>
+            {reflection.subtitulo ? (
+              <span className={styles.kicker}>{reflection.subtitulo}</span>
+            ) : null}
             <h1 className={styles.detailTitle}>{reflection.titulo}</h1>
             <Link className={styles.backLink} to="/reflexiones">
               ← Volver a reflexiones

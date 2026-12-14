@@ -54,7 +54,6 @@ export function Reflections() {
       <div className={styles.warmPage}>
         <section className={styles.hero} aria-labelledby="reflections-title">
           <div className={styles.heroBody}>
-            <span className={styles.eyebrow}>Pausa y Bienestar</span>
             <h1 className={styles.title} id="reflections-title">
               Un momento para ti
             </h1>

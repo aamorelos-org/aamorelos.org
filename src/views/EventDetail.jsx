@@ -215,7 +215,7 @@ export function EventDetail() {
       />
 
       <Link className={styles.backLink} to="/pages/info/eventos.php">
-        â† Volver a eventos
+        ← Volver a eventos
       </Link>
 
       <article className={styles.article}>
