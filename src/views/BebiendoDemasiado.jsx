@@ -55,6 +55,48 @@ export function BebiendoDemasiado() {
 
   const image = mediaUrl(reflection)
 
+  const shareReflection = async () => {
+    const shareUrl = `${window.location.origin}/share/reflexion?slug=bebiendo_demasiado`
+    const imageUrl = image || ''
+    const descripcionText = [...(bebiendo.paragraphs || []), bebiendo.quote ? `"${bebiendo.quote}"` : '']
+      .filter(Boolean)
+      .join('\n\n')
+      .trim()
+    const text = [bebiendo.title, descripcionText, imageUrl, shareUrl]
+      .filter((part) => String(part || '').trim())
+      .join('\n\n')
+
+    try {
+      if (navigator.share) {
+        let sharedWithImage = false
+        if (imageUrl && navigator.canShare) {
+          try {
+            const response = await fetch(imageUrl)
+            const blob = await response.blob()
+            const ext = (blob.type && blob.type.split('/')[1]) || 'jpg'
+            const file = new File([blob], `reflexion.${ext}`, { type: blob.type || 'image/jpeg' })
+            const data = { title: bebiendo.title, text, files: [file] }
+            if (navigator.canShare(data)) {
+              await navigator.share(data)
+              sharedWithImage = true
+            }
+          } catch {
+            // fallback a compartir solo texto
+          }
+        }
+        if (!sharedWithImage) {
+          await navigator.share({ title: bebiendo.title, text })
+        }
+        return
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+      }
+    }
+  }
+
   return (
     <div>
       <Breadcrumb
@@ -89,9 +131,14 @@ export function BebiendoDemasiado() {
               Una pausa para reconocer lo que sientes y recordar que no tienes que atravesarlo
               solo. La ayuda está disponible.
             </p>
-            <Link className={styles.backLink} to="/reflexiones">
-              ← Volver a reflexiones
-            </Link>
+            <div className={styles.detailActions}>
+              <Link className={styles.backLink} to="/reflexiones">
+                ← Volver a reflexiones
+              </Link>
+              <button type="button" className={styles.shareButton} onClick={shareReflection}>
+                Compartir
+              </button>
+            </div>
           </div>
         </section>
 

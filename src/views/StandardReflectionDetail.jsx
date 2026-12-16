@@ -60,6 +60,77 @@ export function StandardReflectionDetail() {
 
   useDocumentTitle(reflection?.titulo || (loading ? 'Cargando...' : 'Reflexión no encontrada'))
 
+  const shareReflection = async () => {
+    if (!reflection) {
+      return
+    }
+
+    const shareSlug = reflection.slogan || identifier || ''
+    const shareUrl = shareSlug
+      ? `${window.location.origin}/share/reflexion?slug=${encodeURIComponent(shareSlug)}`
+      : (reflection.url || window.location.href)
+    const imageUrl = reflection.imagen
+      ? (String(reflection.imagen).startsWith('http') ? reflection.imagen : `${window.location.origin}/${String(reflection.imagen).replace(/^\/+/, '')}`)
+      : ''
+    const descripcionText = String(reflection.descripcion || '')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|h1|h2|h3|h4|h5|h6|blockquote)>/gi, '\n')
+      .replace(/<li[^>]*>/gi, '- ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&nbsp;/gi, ' ')
+      .replace(/&amp;/gi, '&')
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;/gi, "'")
+      .replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim()
+
+    // Título, descripción, imagen y enlace completo al final (URL de share con OG).
+    const text = [reflection.titulo, descripcionText, imageUrl, shareUrl]
+      .filter((part) => String(part || '').trim())
+      .join('\n\n')
+      .trim()
+    const title = reflection.titulo || 'Reflexión'
+
+    try {
+      if (navigator.share) {
+        let sharedWithImage = false
+        if (imageUrl && navigator.canShare) {
+          try {
+            const response = await fetch(imageUrl)
+            const blob = await response.blob()
+            const ext = (blob.type && blob.type.split('/')[1]) || 'jpg'
+            const file = new File([blob], `reflexion.${ext}`, { type: blob.type || 'image/jpeg' })
+            const data = { title, text, files: [file] }
+            if (navigator.canShare(data)) {
+              await navigator.share(data)
+              sharedWithImage = true
+            }
+          } catch {
+            // fallback a compartir solo texto
+          }
+        }
+
+        if (!sharedWithImage) {
+          await navigator.share({ title, text, url: shareUrl })
+        }
+        return
+      }
+
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`
+      window.open(waUrl, '_blank', 'noopener,noreferrer')
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        return
+      }
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`
+      window.open(waUrl, '_blank', 'noopener,noreferrer')
+    }
+  }
+
   if (loading) {
     return (
       <div className={styles.warmPage} style={{ textAlign: 'center', padding: '60px 20px' }}>
@@ -118,9 +189,14 @@ export function StandardReflectionDetail() {
               <span className={styles.kicker}>{reflection.subtitulo}</span>
             ) : null}
             <h1 className={styles.detailTitle}>{reflection.titulo}</h1>
-            <Link className={styles.backLink} to="/reflexiones">
-              ← Volver a reflexiones
-            </Link>
+            <div className={styles.detailActions}>
+              <Link className={styles.backLink} to="/reflexiones">
+                ← Volver a reflexiones
+              </Link>
+              <button type="button" className={styles.shareButton} onClick={shareReflection}>
+                Compartir
+              </button>
+            </div>
           </div>
         </section>
 
