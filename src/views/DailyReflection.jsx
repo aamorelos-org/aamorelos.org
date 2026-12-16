@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Breadcrumb } from '../components/layout/Breadcrumb'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { api } from '../services/api'
@@ -16,6 +16,20 @@ function todayMMDD() {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
   return `${month}-${day}`
+}
+
+function parseFechaParam(value) {
+  const match = /^(\d{2})-(\d{2})$/.exec(String(value || '').trim())
+  if (!match) {
+    return null
+  }
+  const month = Number(match[1])
+  const day = Number(match[2])
+  const daysInMonth = new Date(2024, month, 0).getDate()
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth) {
+    return null
+  }
+  return `${match[1]}-${match[2]}`
 }
 
 const MONTHS = [
@@ -209,13 +223,21 @@ function escaparHtml(texto) {
 export function DailyReflection() {
   useDocumentTitle('Reflexión del día')
 
-  const [fecha, setFecha] = useState(todayMMDD)
-  const [viewDate, setViewDate] = useState(() => new Date())
+  const [searchParams, setSearchParams] = useSearchParams()
+  const fechaParam = parseFechaParam(searchParams.get('fecha'))
+  const [fecha, setFecha] = useState(() => fechaParam || todayMMDD())
+  const [viewDate, setViewDate] = useState(() => {
+    const base = parseFechaParam(searchParams.get('fecha')) || todayMMDD()
+    const [month, day] = base.split('-').map(Number)
+    const now = new Date()
+    return new Date(now.getFullYear(), month - 1, day)
+  })
   const [reflexion, setReflexion] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [retryTick, setRetryTick] = useState(0)
   const [viewer, setViewer] = useState({ open: false, loading: false, docs: [] })
+  const [shareStatus, setShareStatus] = useState('')
   const closeButtonRef = useRef(null)
   const citaButtonRef = useRef(null)
   const modalBodyRef = useRef(null)
@@ -233,6 +255,15 @@ export function DailyReflection() {
   }, [viewYear, viewMonth])
 
   const todayStr = todayMMDD()
+
+  const updateFecha = (nextFecha, nextViewDate) => {
+    setFecha(nextFecha)
+    if (nextViewDate) {
+      setViewDate(nextViewDate)
+    }
+    setShareStatus('')
+    setSearchParams({ fecha: nextFecha }, { replace: true })
+  }
 
   useEffect(() => {
     let active = true
@@ -262,7 +293,7 @@ export function DailyReflection() {
   }, [fecha, retryTick])
 
   const handlePickDay = (day) => {
-    setFecha(formatMMDD(viewYear, viewMonth, day))
+    updateFecha(formatMMDD(viewYear, viewMonth, day))
   }
 
   const moveMonth = (direction) => {
@@ -271,16 +302,20 @@ export function DailyReflection() {
 
   const goToday = () => {
     const now = new Date()
-    setViewDate(new Date(now.getFullYear(), now.getMonth(), 1))
-    setFecha(`${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`)
+    updateFecha(
+      `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+      new Date(now.getFullYear(), now.getMonth(), 1),
+    )
   }
 
   const changeDay = (offset) => {
     const next = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1)
     const [month, day] = fecha.split('-').map(Number)
     next.setMonth(month - 1, day + offset)
-    setViewDate(new Date(next.getFullYear(), next.getMonth(), 1))
-    setFecha(formatMMDD(next.getFullYear(), next.getMonth(), next.getDate()))
+    updateFecha(
+      formatMMDD(next.getFullYear(), next.getMonth(), next.getDate()),
+      new Date(next.getFullYear(), next.getMonth(), 1),
+    )
   }
 
   const retryLoad = () => {
@@ -394,6 +429,61 @@ export function DailyReflection() {
   const contenidoBlocks = splitIntoBlocks(reflexion?.contenido)
   const mdFiles = splitMdFiles(reflexion?.md)
   const canViewSource = Boolean(reflexion?.libro) && mdFiles.length > 0
+  const shareUrl = `${window.location.origin}/reflexiones-diarias?fecha=${encodeURIComponent(fecha)}`
+
+  const buildShareText = () => {
+    const lines = [`Reflexión diaria (${formatFechaHumana(reflexion?.fecha || fecha)}) — ${reflexion?.titulo || ''}`.trim()]
+    if (reflexion?.cita) {
+      lines.push('', `"${reflexion.cita}"`)
+    }
+    if (textoBlocks.length > 0) {
+      lines.push('', ...textoBlocks)
+    }
+    if (contenidoBlocks.length > 0) {
+      lines.push('', ...contenidoBlocks)
+    }
+    lines.push('', shareUrl)
+    return lines.join('\n')
+  }
+
+  const shareReflection = async () => {
+    if (!reflexion) {
+      return
+    }
+
+    const text = buildShareText()
+    const title = `Reflexión diaria - ${reflexion.titulo || formatFechaHumana(fecha)}`
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text })
+        setShareStatus('Reflexión compartida.')
+        return
+      }
+
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text)
+        setShareStatus('Texto copiado para compartir.')
+        return
+      }
+
+      window.prompt('Copia el texto para compartir:', text)
+    } catch (error) {
+      if (error?.name === 'AbortError') {
+        return
+      }
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text)
+          setShareStatus('Texto copiado para compartir.')
+          return
+        } catch {
+          // sin fallback adicional
+        }
+      }
+      setShareStatus('No se pudo compartir. Intenta de nuevo.')
+    }
+  }
 
   return (
     <div>
@@ -434,7 +524,11 @@ export function DailyReflection() {
                   <button type="button" className={dailyStyles.dayBtn} onClick={() => changeDay(1)} aria-label="Día siguiente">
                     Siguiente →
                   </button>
+                  <button type="button" className={dailyStyles.actionBtn} onClick={shareReflection} aria-label="Compartir reflexión diaria">
+                    Compartir
+                  </button>
                 </div>
+                {shareStatus ? <p className={dailyStyles.shareStatus} role="status" aria-live="polite">{shareStatus}</p> : null}
                 {textoBlocks.length > 0 ? (
                   <div className={styles.articleBody}>
                     {textoBlocks.map((block, index) => (
