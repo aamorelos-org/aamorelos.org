@@ -88,8 +88,8 @@ export function StandardReflectionDetail() {
       .replace(/[ \t]{2,}/g, ' ')
       .trim()
 
-    // Título, descripción, imagen y enlace completo al final (URL de share con OG).
-    const text = [reflection.titulo, descripcionText, imageUrl, shareUrl]
+    // Título, imagen, descripción y enlace completo al final (URL de share con OG).
+    const text = [reflection.titulo, imageUrl, descripcionText, shareUrl]
       .filter((part) => String(part || '').trim())
       .join('\n\n')
       .trim()

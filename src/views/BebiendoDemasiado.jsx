@@ -62,7 +62,7 @@ export function BebiendoDemasiado() {
       .filter(Boolean)
       .join('\n\n')
       .trim()
-    const text = [bebiendo.title, descripcionText, imageUrl, shareUrl]
+    const text = [bebiendo.title, imageUrl, descripcionText, shareUrl]
       .filter((part) => String(part || '').trim())
       .join('\n\n')
 
