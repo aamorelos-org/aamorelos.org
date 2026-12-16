@@ -432,9 +432,11 @@ export function DailyReflection() {
   const shareUrl = `${window.location.origin}/reflexiones-diarias?fecha=${encodeURIComponent(fecha)}`
 
   const buildShareText = () => {
-    const lines = [`Reflexión diaria (${formatFechaHumana(reflexion?.fecha || fecha)}) — ${reflexion?.titulo || ''}`.trim()]
+    const lines = [String(reflexion?.titulo || '').toUpperCase()]
+    lines.push('', formatFechaHumana(reflexion?.fecha || fecha))
+
     if (reflexion?.cita) {
-      lines.push('', `"${reflexion.cita}"`)
+      lines.push('', reflexion.cita)
     }
     if (textoBlocks.length > 0) {
       lines.push('', ...textoBlocks)
@@ -442,8 +444,9 @@ export function DailyReflection() {
     if (contenidoBlocks.length > 0) {
       lines.push('', ...contenidoBlocks)
     }
+
     lines.push('', shareUrl)
-    return lines.join('\n')
+    return lines.join('\n').trim()
   }
 
   const shareReflection = async () => {
@@ -512,8 +515,8 @@ export function DailyReflection() {
               </div>
             ) : (
               <>
-                <h2 className={styles.detailTitle}>{reflexion.titulo}</h2>
-                <span className={styles.kicker}>Reflexión diaria · {formatFechaHumana(reflexion.fecha || fecha)}</span>
+                <h2 className={styles.detailTitle}>{String(reflexion.titulo || '').toUpperCase()}</h2>
+                <p className={dailyStyles.dailyDate}>{formatFechaHumana(reflexion.fecha || fecha)}</p>
                 <div className={dailyStyles.dayNav}>
                   <button type="button" className={dailyStyles.dayBtn} onClick={() => changeDay(-1)} aria-label="Día anterior">
                     ← Anterior
@@ -529,13 +532,7 @@ export function DailyReflection() {
                   </button>
                 </div>
                 {shareStatus ? <p className={dailyStyles.shareStatus} role="status" aria-live="polite">{shareStatus}</p> : null}
-                {textoBlocks.length > 0 ? (
-                  <div className={styles.articleBody}>
-                    {textoBlocks.map((block, index) => (
-                      <p key={index}>{block}</p>
-                    ))}
-                  </div>
-                ) : null}
+
                 {reflexion.cita ? (
                   canViewSource ? (
                     <button
@@ -546,13 +543,22 @@ export function DailyReflection() {
                       aria-haspopup="dialog"
                       title="Ver página del libro"
                     >
-                      <span className={dailyStyles.citaQuote}>«{reflexion.cita}»</span>
+                      <span className={dailyStyles.citaQuote}>{reflexion.cita}</span>
                       <span className={dailyStyles.citaHint}>Ver {mdFiles.length > 1 ? `las ${mdFiles.length} páginas` : 'la página'} del libro ↗</span>
                     </button>
                   ) : (
-                    <blockquote className={styles.quoteBox}>«{reflexion.cita}»</blockquote>
+                    <blockquote className={styles.quoteBox}>{reflexion.cita}</blockquote>
                   )
                 ) : null}
+
+                {textoBlocks.length > 0 ? (
+                  <div className={styles.articleBody}>
+                    {textoBlocks.map((block, index) => (
+                      <p key={index}>{block}</p>
+                    ))}
+                  </div>
+                ) : null}
+
                 {contenidoBlocks.length > 0 ? (
                   <div className={styles.articleBody}>
                     {contenidoBlocks.map((block, index) => (

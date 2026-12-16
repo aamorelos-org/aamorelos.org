@@ -203,6 +203,13 @@
   font-weight: 700;
 }
 
+.dailyDate {
+  margin: 6px 0 0;
+  color: var(--reflection-text);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
 .citaButton {
   display: flex;
   flex-direction: column;
