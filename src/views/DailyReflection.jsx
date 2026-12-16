@@ -533,39 +533,33 @@ export function DailyReflection() {
                 </div>
                 {shareStatus ? <p className={dailyStyles.shareStatus} role="status" aria-live="polite">{shareStatus}</p> : null}
 
-                {reflexion.cita ? (
-                  canViewSource ? (
-                    <button
-                      type="button"
-                      ref={citaButtonRef}
-                      className={`${styles.quoteBox} ${dailyStyles.citaButton}`}
-                      onClick={openModal}
-                      aria-haspopup="dialog"
-                      title="Ver página del libro"
-                    >
-                      <span className={dailyStyles.citaQuote}>{reflexion.cita}</span>
-                      <span className={dailyStyles.citaHint}>Ver {mdFiles.length > 1 ? `las ${mdFiles.length} páginas` : 'la página'} del libro ↗</span>
-                    </button>
-                  ) : (
-                    <blockquote className={styles.quoteBox}>{reflexion.cita}</blockquote>
-                  )
-                ) : null}
+                <div className={dailyStyles.dailyText}>
+                  {reflexion.cita ? (
+                    canViewSource ? (
+                      <button
+                        type="button"
+                        ref={citaButtonRef}
+                        className={dailyStyles.citaInlineButton}
+                        onClick={openModal}
+                        aria-haspopup="dialog"
+                        title="Ver página del libro"
+                      >
+                        <span className={dailyStyles.citaInlineText}>{reflexion.cita}</span>
+                        <span className={dailyStyles.citaHint}>Ver {mdFiles.length > 1 ? `las ${mdFiles.length} páginas` : 'la página'} del libro ↗</span>
+                      </button>
+                    ) : (
+                      <p>{reflexion.cita}</p>
+                    )
+                  ) : null}
 
-                {textoBlocks.length > 0 ? (
-                  <div className={styles.articleBody}>
-                    {textoBlocks.map((block, index) => (
-                      <p key={index}>{block}</p>
-                    ))}
-                  </div>
-                ) : null}
+                  {textoBlocks.map((block, index) => (
+                    <p key={`texto-${index}`}>{block}</p>
+                  ))}
 
-                {contenidoBlocks.length > 0 ? (
-                  <div className={styles.articleBody}>
-                    {contenidoBlocks.map((block, index) => (
-                      <p key={index}>{block}</p>
-                    ))}
-                  </div>
-                ) : null}
+                  {contenidoBlocks.map((block, index) => (
+                    <p key={`contenido-${index}`}>{block}</p>
+                  ))}
+                </div>
               </>
             )}
           </div>

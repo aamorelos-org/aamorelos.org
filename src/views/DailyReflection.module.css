@@ -204,10 +204,43 @@
 }
 
 .dailyDate {
-  margin: 6px 0 0;
+  margin: 6px 0 18px;
   color: var(--reflection-text);
   font-size: 1rem;
   line-height: 1.6;
+}
+
+.dailyText {
+  color: var(--reflection-text);
+  font-size: 1rem;
+  line-height: 1.9;
+}
+
+.dailyText p {
+  margin: 0 0 18px;
+  white-space: pre-line;
+}
+
+.citaInlineButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.citaInlineButton:hover .citaHint {
+  text-decoration: underline;
+}
+
+.citaInlineText {
+  display: block;
+  white-space: pre-line;
 }
 
 .citaButton {
