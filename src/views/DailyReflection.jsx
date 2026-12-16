@@ -300,24 +300,6 @@ export function DailyReflection() {
     setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + direction, 1))
   }
 
-  const goToday = () => {
-    const now = new Date()
-    updateFecha(
-      `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
-      new Date(now.getFullYear(), now.getMonth(), 1),
-    )
-  }
-
-  const changeDay = (offset) => {
-    const next = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1)
-    const [month, day] = fecha.split('-').map(Number)
-    next.setMonth(month - 1, day + offset)
-    updateFecha(
-      formatMMDD(next.getFullYear(), next.getMonth(), next.getDate()),
-      new Date(next.getFullYear(), next.getMonth(), 1),
-    )
-  }
-
   const retryLoad = () => {
     setRetryTick((tick) => tick + 1)
   }
@@ -435,11 +417,11 @@ export function DailyReflection() {
     const lines = [String(reflexion?.titulo || '').toUpperCase()]
     lines.push('', formatFechaHumana(reflexion?.fecha || fecha))
 
-    if (reflexion?.cita) {
-      lines.push('', reflexion.cita)
-    }
     if (textoBlocks.length > 0) {
       lines.push('', ...textoBlocks)
+    }
+    if (reflexion?.cita) {
+      lines.push('', reflexion.cita)
     }
     if (contenidoBlocks.length > 0) {
       lines.push('', ...contenidoBlocks)
@@ -517,48 +499,40 @@ export function DailyReflection() {
               <>
                 <h2 className={styles.detailTitle}>{String(reflexion.titulo || '').toUpperCase()}</h2>
                 <p className={dailyStyles.dailyDate}>{formatFechaHumana(reflexion.fecha || fecha)}</p>
-                <div className={dailyStyles.dayNav}>
-                  <button type="button" className={dailyStyles.dayBtn} onClick={() => changeDay(-1)} aria-label="Día anterior">
-                    ← Anterior
-                  </button>
-                  <button type="button" className={dailyStyles.dayBtn} onClick={goToday} aria-label="Ir a hoy">
-                    Hoy
-                  </button>
-                  <button type="button" className={dailyStyles.dayBtn} onClick={() => changeDay(1)} aria-label="Día siguiente">
-                    Siguiente →
-                  </button>
-                  <button type="button" className={dailyStyles.actionBtn} onClick={shareReflection} aria-label="Compartir reflexión diaria">
-                    Compartir
-                  </button>
-                </div>
-                {shareStatus ? <p className={dailyStyles.shareStatus} role="status" aria-live="polite">{shareStatus}</p> : null}
 
                 <div className={dailyStyles.dailyText}>
+                  {textoBlocks.map((block, index) => (
+                    <p key={`texto-${index}`}>{block}</p>
+                  ))}
+
                   {reflexion.cita ? (
                     canViewSource ? (
                       <button
                         type="button"
                         ref={citaButtonRef}
-                        className={dailyStyles.citaInlineButton}
+                        className={`${styles.quoteBox} ${dailyStyles.citaButton}`}
                         onClick={openModal}
                         aria-haspopup="dialog"
                         title="Ver página del libro"
                       >
-                        <span className={dailyStyles.citaInlineText}>{reflexion.cita}</span>
+                        <span className={dailyStyles.citaQuote}>“{reflexion.cita}”</span>
                         <span className={dailyStyles.citaHint}>Ver {mdFiles.length > 1 ? `las ${mdFiles.length} páginas` : 'la página'} del libro ↗</span>
                       </button>
                     ) : (
-                      <p>{reflexion.cita}</p>
+                      <blockquote className={styles.quoteBox}>“{reflexion.cita}”</blockquote>
                     )
                   ) : null}
-
-                  {textoBlocks.map((block, index) => (
-                    <p key={`texto-${index}`}>{block}</p>
-                  ))}
 
                   {contenidoBlocks.map((block, index) => (
                     <p key={`contenido-${index}`}>{block}</p>
                   ))}
+
+                  <div className={dailyStyles.shareRow}>
+                    <button type="button" className={dailyStyles.shareBtn} onClick={shareReflection} aria-label="Compartir reflexión diaria">
+                      Compartir reflexión
+                    </button>
+                    {shareStatus ? <p className={dailyStyles.shareStatus} role="status" aria-live="polite">{shareStatus}</p> : null}
+                  </div>
                 </div>
               </>
             )}
@@ -575,11 +549,7 @@ export function DailyReflection() {
                   →
                 </button>
               </div>
-              <div className={dailyStyles.calActions}>
-                <button type="button" className={dailyStyles.actionBtn} onClick={goToday}>
-                  Hoy
-                </button>
-              </div>
+
               <div className={dailyStyles.calGrid}>
                 {WEEKDAYS.map((day, index) => (
                   <span key={index} className={dailyStyles.calWeekday}>{day}</span>
@@ -606,6 +576,7 @@ export function DailyReflection() {
                 })}
               </div>
             </div>
+
           </aside>
         </div>
       </div>
