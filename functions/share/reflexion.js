@@ -61,7 +61,7 @@ export async function onRequestGet(context) {
 
   const title = String(reflection.titulo || 'Reflexión AA Morelos').trim();
   const description = plainText(reflection.descripcion || '', 200) || 'Reflexión de A.A. Morelos, 6to Distrito.';
-  const image = absoluteUrl(reflection.imagen || '') || 'https://aamorelos.org/favicon.svg';
+  const image = absoluteUrl(reflection.imagen_og || reflection.imagen || '') || 'https://aamorelos.org/favicon.svg';
   const slogan = String(reflection.slogan || identifier).trim();
   const spaUrl = `https://aamorelos.org/pages/reflexiones/${encodeURIComponent(slogan)}`;
   const shareUrl = `https://aamorelos.org/share/reflexion?slug=${encodeURIComponent(slogan || identifier)}`;
@@ -80,6 +80,8 @@ export async function onRequestGet(context) {
   <meta property="og:title" content="${escapeHtml(title)}">
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:image" content="${escapeHtml(image)}">
+  <meta property="og:image:secure_url" content="${escapeHtml(image)}">
+  <meta property="og:image:type" content="image/webp">
   <meta property="og:url" content="${escapeHtml(shareUrl)}">
 
   <meta name="twitter:card" content="summary_large_image">
